@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Video Speed",
+  "version": "1.0",
+  "description": "Set and remember video playback speed with a popup slider.",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.freeform.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage", "tabs"]
+}

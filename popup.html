@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Video Speed Controller</title>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				width: 260px;
+				background: #0d0d0f;
+				color: #fff;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+				padding: 20px;
+				overflow: hidden;
+			}
+
+			.header {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				margin-bottom: 20px;
+			}
+
+			.icon {
+				width: 30px;
+				height: 30px;
+				background: linear-gradient(135deg, #eda8f8, #5470bb);
+				border-radius: 8px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 14px;
+				color: #0d0d0f;
+			}
+
+			h1 {
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 2px;
+				color: #ccc;
+				text-transform: uppercase;
+			}
+
+			.speed-display {
+				text-align: center;
+				margin: 4px 0 18px;
+			}
+
+			.speed-big {
+				font-size: 52px;
+				font-weight: 700;
+				letter-spacing: -2px;
+				background: linear-gradient(135deg, #fff 40%, #5470bb);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				background-clip: text;
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.speed-unit {
+				font-size: 11px;
+				color: #555;
+				letter-spacing: 2px;
+				margin-top: 2px;
+			}
+
+			.slider-wrap {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				margin-bottom: 16px;
+			}
+
+			.lbl {
+				font-size: 9px;
+				color: #555;
+				min-width: 20px;
+				text-align: center;
+			}
+
+			input[type='range'] {
+				-webkit-appearance: none;
+				appearance: none;
+				flex: 1;
+				height: 5px;
+				background: #2a2a2e;
+				border-radius: 3px;
+				outline: none;
+				cursor: pointer;
+			}
+
+			input[type='range']::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				width: 18px;
+				height: 18px;
+				border-radius: 50%;
+				background: #eda8f8;
+				box-shadow: 0 0 10px rgba(237, 168, 248, 0.5);
+				cursor: pointer;
+				border: 2px solid #0d0d0f;
+				transition: transform 0.1s, box-shadow 0.1s;
+			}
+
+			input[type='range']::-webkit-slider-thumb:hover {
+				transform: scale(1.15);
+				box-shadow: 0 0 16px rgba(237, 168, 248, 0.7);
+			}
+
+			.presets {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 6px;
+				margin-bottom: 16px;
+			}
+
+			.preset {
+				background: #1a1a1e;
+				border: 1px solid #2a2a2e;
+				color: #888;
+				font-size: 10px;
+				padding: 7px 2px;
+				border-radius: 8px;
+				cursor: pointer;
+				font-family: inherit;
+				font-weight: 700;
+				transition: all 0.15s ease;
+				text-align: center;
+			}
+
+			.preset:hover {
+				background: #252528;
+				color: #eda8f8;
+				border-color: rgba(237, 168, 248, 0.3);
+			}
+
+			.preset.active {
+				background: rgba(237, 168, 248, 0.12);
+				border-color: rgba(237, 168, 248, 0.5);
+				color: #eda8f8;
+			}
+
+			.divider {
+				height: 1px;
+				background: #1e1e22;
+				margin: 14px 0;
+			}
+
+			.show-btn {
+				width: 100%;
+				padding: 10px;
+				background: rgba(237, 168, 248, 0.1);
+				border: 1px solid rgba(237, 168, 248, 0.25);
+				border-radius: 10px;
+				color: #eda8f8;
+				font-family: inherit;
+				font-size: 10px;
+				font-weight: 700;
+				letter-spacing: 1px;
+				cursor: pointer;
+				transition: all 0.15s ease;
+				text-transform: uppercase;
+			}
+
+			.show-btn:hover {
+				background: rgba(237, 168, 248, 0.18);
+				border-color: rgba(237, 168, 248, 0.5);
+			}
+
+			.reset-btn {
+				width: 100%;
+				padding: 8px;
+				background: none;
+				border: 1px solid #2a2a2e;
+				border-radius: 10px;
+				color: #555;
+				font-family: inherit;
+				font-size: 10px;
+				cursor: pointer;
+				transition: all 0.15s ease;
+				margin-top: 6px;
+				letter-spacing: 1px;
+				text-transform: uppercase;
+			}
+
+			.reset-btn:hover {
+				color: #ff5f57;
+				border-color: rgba(255, 95, 87, 0.3);
+			}
+
+			button:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+
+			.no-video {
+				text-align: center;
+				font-size: 10px;
+				color: #555;
+				padding: 6px 0 2px;
+				letter-spacing: 1px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="header">
+			<div class="icon">▶</div>
+			<h1>Speed Control</h1>
+		</div>
+
+		<div class="speed-display">
+			<div class="speed-big" id="speed-display">1.50</div>
+			<div class="speed-unit">PLAYBACK RATE</div>
+		</div>
+
+		<div class="slider-wrap">
+			<span class="lbl">¼</span>
+			<input type="range" id="speed-slider" min="0.25" max="4" step="0.25" value="1.5" />
+			<span class="lbl">4×</span>
+		</div>
+
+		<div class="presets">
+			<button class="preset" data-speed="0.5" type="button">0.5×</button>
+			<button class="preset" data-speed="0.75" type="button">¾×</button>
+			<button class="preset" data-speed="1" type="button">1×</button>
+			<button class="preset" data-speed="1.25" type="button">1.25×</button>
+			<button class="preset" data-speed="1.5" type="button">1.5×</button>
+			<button class="preset" data-speed="1.75" type="button">1.75×</button>
+			<button class="preset" data-speed="2" type="button">2×</button>
+			<button class="preset" data-speed="3" type="button">3×</button>
+		</div>
+
+		<div class="divider"></div>
+
+		<button class="show-btn" id="show-btn" type="button">⊞ Show On-Page Controller</button>
+		<button class="reset-btn" id="reset-btn" type="button">↺ Reset to 1×</button>
+
+		<p class="no-video" id="no-video-msg" hidden>No video detected on this page</p>
+
+		<script src="popup.js"></script>
+	</body>
+	</html>
