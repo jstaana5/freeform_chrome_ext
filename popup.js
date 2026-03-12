@@ -1,7 +1,7 @@
 const DEFAULT_SPEED = 1.5;
 const STORAGE_KEY = 'videoSpeed';
 const MIN_SPEED = 0.25;
-const MAX_SPEED = 4;
+const MAX_SPEED = 6;
 const STEP_SIZE = 0.25;
 
 const speedSlider = document.getElementById('speed-slider');
